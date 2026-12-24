@@ -7,6 +7,7 @@ import {
   CONTACT_URLS,
 } from "@/helpers/config";
 import { prisma } from "@/lib/prisma";
+import styles from "./AboutPage.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -78,29 +79,29 @@ export default async function AboutPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-950 pb-24 pt-[60px]">
+    <div className={styles.page}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
       {/* Hero */}
-      <section className="px-4 py-20 text-center">
-        <h1 className="text-4xl font-bold text-amber-100 sm:text-5xl md:text-6xl">
+      <section className={styles.hero}>
+        <h1 className={styles.title}>
           La Boîte de Chocolat
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-lg text-amber-200/70">
+        <p className={styles.tagline}>
           Le podcast cinéma avec mauvaise foi, humour et passion.
         </p>
       </section>
 
-      <div className="mx-auto max-w-4xl space-y-16 px-4">
+      <div className={styles.content}>
         {/* Qui sommes-nous ? */}
         <section>
-          <h2 className="mb-4 text-2xl font-semibold text-amber-100">
+          <h2 className={styles.sectionTitle}>
             Qui sommes-nous ?
           </h2>
-          <p className="leading-relaxed text-zinc-300">
+          <p className={styles.text}>
             La Boîte de Chocolat est un podcast francophone dédié au cinéma.
             Animé par Thomas, Charlie et Thomas, chaque épisode propose une
             analyse détaillée d&apos;un film — du blockbuster hollywoodien au
@@ -111,10 +112,10 @@ export default async function AboutPage() {
 
         {/* Notre mission */}
         <section>
-          <h2 className="mb-4 text-2xl font-semibold text-amber-100">
+          <h2 className={styles.sectionTitle}>
             Notre mission
           </h2>
-          <p className="leading-relaxed text-zinc-300">
+          <p className={styles.text}>
             Décortiquer le cinéma avec passion et humour. Que vous soyez
             cinéphile averti ou simple amateur de bons films, on vous promet des
             débats enflammés, des avis tranchés et une bonne dose de mauvaise
@@ -124,38 +125,38 @@ export default async function AboutPage() {
 
         {/* Stats */}
         <section>
-          <h2 className="mb-6 text-2xl font-semibold text-amber-100">
+          <h2 className={styles.sectionTitle}>
             En quelques chiffres
           </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 text-center">
-              <p className="text-3xl font-bold text-amber-200">
+          <div className={styles.stats}>
+            <div className={styles.stat}>
+              <p className={styles.statValue}>
                 {episodeCount}
               </p>
-              <p className="mt-1 text-sm text-zinc-400">épisodes</p>
+              <p className={styles.statLabel}>épisodes</p>
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 text-center">
-              <p className="text-3xl font-bold text-amber-200">{filmCount}</p>
-              <p className="mt-1 text-sm text-zinc-400">films analysés</p>
+            <div className={styles.stat}>
+              <p className={styles.statValue}>{filmCount}</p>
+              <p className={styles.statLabel}>films analysés</p>
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 text-center">
-              <p className="text-3xl font-bold text-amber-200">{sagaCount}</p>
-              <p className="mt-1 text-sm text-zinc-400">sagas couvertes</p>
+            <div className={styles.stat}>
+              <p className={styles.statValue}>{sagaCount}</p>
+              <p className={styles.statLabel}>sagas couvertes</p>
             </div>
           </div>
         </section>
 
         {/* Où nous écouter ? */}
         <section>
-          <h2 className="mb-4 text-2xl font-semibold text-amber-100">
+          <h2 className={styles.sectionTitle}>
             Où nous écouter ?
           </h2>
-          <div className="flex flex-wrap gap-3">
+          <div className={styles.links}>
             <Link
               href={PODCAST_URLS.spotify}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-lg border border-zinc-700 bg-zinc-800/80 px-5 py-3 text-sm font-medium text-zinc-200 transition hover:border-green-500/50 hover:text-green-400"
+              className={`${styles.link} ${styles.spotify}`}
             >
               Spotify
             </Link>
@@ -163,7 +164,7 @@ export default async function AboutPage() {
               href={PODCAST_URLS.apple}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-lg border border-zinc-700 bg-zinc-800/80 px-5 py-3 text-sm font-medium text-zinc-200 transition hover:border-purple-500/50 hover:text-purple-400"
+              className={`${styles.link} ${styles.apple}`}
             >
               Apple Podcasts
             </Link>
@@ -171,7 +172,7 @@ export default async function AboutPage() {
               href={PODCAST_URLS.deezer}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-lg border border-zinc-700 bg-zinc-800/80 px-5 py-3 text-sm font-medium text-zinc-200 transition hover:border-pink-500/50 hover:text-pink-400"
+              className={`${styles.link} ${styles.deezer}`}
             >
               Deezer
             </Link>
@@ -179,7 +180,7 @@ export default async function AboutPage() {
               href={PODCAST_URLS.rss}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-lg border border-zinc-700 bg-zinc-800/80 px-5 py-3 text-sm font-medium text-zinc-200 transition hover:border-orange-500/50 hover:text-orange-400"
+              className={`${styles.link} ${styles.rss}`}
             >
               Flux RSS
             </Link>
@@ -188,13 +189,13 @@ export default async function AboutPage() {
 
         {/* Nous contacter */}
         <section>
-          <h2 className="mb-4 text-2xl font-semibold text-amber-100">
+          <h2 className={styles.sectionTitle}>
             Nous contacter
           </h2>
-          <div className="flex flex-wrap gap-3">
+          <div className={styles.links}>
             <Link
               href={CONTACT_URLS.email}
-              className="rounded-lg border border-zinc-700 bg-zinc-800/80 px-5 py-3 text-sm font-medium text-zinc-200 transition hover:border-amber-500/50 hover:text-amber-400"
+              className={`${styles.link} ${styles.email}`}
             >
               Email
             </Link>
@@ -202,7 +203,7 @@ export default async function AboutPage() {
               href={`${SOCIAL_URLS.instagramBase}${SOCIAL_URLS.instagram1}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-lg border border-zinc-700 bg-zinc-800/80 px-5 py-3 text-sm font-medium text-zinc-200 transition hover:border-fuchsia-500/50 hover:text-fuchsia-400"
+              className={`${styles.link} ${styles.instagram}`}
             >
               Instagram
             </Link>
@@ -211,10 +212,10 @@ export default async function AboutPage() {
 
         {/* Mesure d'audience : information des visiteurs (UmamiAnalytics) */}
         <section>
-          <h2 className="mb-4 text-2xl font-semibold text-amber-100">
+          <h2 className={styles.sectionTitle}>
             Mesure d&apos;audience
           </h2>
-          <p className="leading-relaxed text-zinc-300">
+          <p className={styles.text}>
             Pour compter les visites, ce site utilise Umami, un outil sans
             cookie installé sur notre propre serveur. Il enregistre la page vue,
             le site de provenance, le type d&apos;appareil, le navigateur, la
