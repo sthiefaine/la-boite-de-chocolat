@@ -208,6 +208,23 @@ export default async function AboutPage() {
             </Link>
           </div>
         </section>
+
+        {/* Mesure d'audience : information des visiteurs (UmamiAnalytics) */}
+        <section>
+          <h2 className="mb-4 text-2xl font-semibold text-amber-100">
+            Mesure d&apos;audience
+          </h2>
+          <p className="leading-relaxed text-zinc-300">
+            Pour compter les visites, ce site utilise Umami, un outil sans
+            cookie installé sur notre propre serveur. Il enregistre la page vue,
+            le site de provenance, le type d&apos;appareil, le navigateur, la
+            langue et une localisation approximative. L&apos;adresse IP sert à
+            estimer cette localisation et n&apos;est pas conservée dans les
+            statistiques. Aucune de ces données n&apos;est vendue ni partagée.
+            Pour ne pas être compté, activez « Ne pas me suivre » (Do Not Track)
+            dans votre navigateur.
+          </p>
+        </section>
       </div>
     </div>
   );
