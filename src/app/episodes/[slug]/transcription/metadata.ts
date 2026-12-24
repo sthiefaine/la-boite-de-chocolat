@@ -1,6 +1,5 @@
 import { Metadata } from "next";
 import { getEpisodeBySlugCached } from "@/app/actions/episode";
-import { downloadTranscriptionContent } from "@/app/actions/transcription";
 import { SITE_URL } from "@/helpers/config";
 
 interface GenerateMetadataProps {
@@ -23,29 +22,24 @@ export async function generateMetadata({ params }: GenerateMetadataProps): Promi
 
   const episode = episodeResult.episode;
   const mainFilm = episode.links[0]?.film;
-  const transcription = episode.transcription!;
 
   const title = mainFilm?.title || episode.title;
   const year = mainFilm?.year;
   const director = mainFilm?.director;
 
-  const transcriptionResult = await downloadTranscriptionContent(episode.id);
-  const content = transcriptionResult.success ? transcriptionResult.transcription?.content : '';
-  const wordCount = content ? content.split(/\s+/).length : 0;
-
   return {
-    title: `Transcription - ${title}${year ? ` (${year})` : ''} | La Boîte de Chocolat`,
-    description: `Transcription complète de l'épisode sur ${title}${year ? ` (${year})` : ''}${director ? ` de ${director}` : ''}. ${wordCount} mots, format ${transcription.fileType.toUpperCase()}.`,
+    title: `Transcription - ${title}${year ? ` (${year})` : ''}`,
+    description: `Transcription complète de l'épisode sur ${title}${year ? ` (${year})` : ''}${director ? ` de ${director}` : ''}. Tout ce qui se dit dans le podcast La Boîte de Chocolat, à lire en ligne.`,
     openGraph: {
       title: `Transcription - ${title}${year ? ` (${year})` : ''}`,
-      description: `Transcription complète de l'épisode sur ${title}${year ? ` (${year})` : ''}${director ? ` de ${director}` : ''}. ${wordCount} mots.`,
+      description: `Transcription complète de l'épisode sur ${title}${year ? ` (${year})` : ''}${director ? ` de ${director}` : ''}. À lire en ligne.`,
       type: "article",
       url: `/episodes/${slug}/transcription`,
     },
     twitter: {
       card: "summary",
       title: `Transcription - ${title}${year ? ` (${year})` : ''}`,
-      description: `Transcription complète de l'épisode sur ${title}${year ? ` (${year})` : ''}${director ? ` de ${director}` : ''}. ${wordCount} mots.`,
+      description: `Transcription complète de l'épisode sur ${title}${year ? ` (${year})` : ''}${director ? ` de ${director}` : ''}. À lire en ligne.`,
     },
     alternates: {
       canonical: `${SITE_URL}/episodes/${slug}/transcription`,

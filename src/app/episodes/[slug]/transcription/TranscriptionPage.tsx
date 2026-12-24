@@ -470,7 +470,9 @@ export default function TranscriptionPage({
             <span className={styles.backLinkText}>Épisode</span>
           </Link>
 
-          <div className={styles.episodeTitle}>{episode.title}</div>
+          <h1 className={styles.episodeTitle}>
+            Transcription : {episode.title}
+          </h1>
 
           <div className={styles.headerActions}>
             <button

@@ -15,7 +15,7 @@ export async function generateMetadata({
 
   if (!result.success || !result.person) {
     return {
-      title: "Personne non trouvée | La Boîte de Chocolat",
+      title: "Personne non trouvée",
       robots: {
         index: false,
         follow: false,
@@ -41,7 +41,7 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(SITE_URL),
-    title: `${person.name} | La Boîte de Chocolat`,
+    title: `${person.name} : ses films dans le podcast`,
     description: description.slice(0, 155),
     keywords: [
       person.name,

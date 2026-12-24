@@ -81,9 +81,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Récupérer les films (hors contenu adulte)
   const films = await prisma.film.findMany({
     where: {
-      NOT: {
-        OR: [{ age: "18+" }, { age: "adult" }],
-      },
+      // `age: null` explicite : en SQL, NOT (age = '18+') écarte aussi les
+      // valeurs vides, et presque aucun film n'a d'âge renseigné. Le sitemap
+      // n'annonçait donc aucune page de film.
+      OR: [{ age: null }, { age: { notIn: ["18+", "adult"] } }],
     },
     select: {
       slug: true,
@@ -115,7 +116,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   });
 
-  const peoplePages = people.map((person) => ({
+  const peoplePages = people.filter((person) => person.slug).map((person) => ({
     url: `${baseUrl}/people/${person.slug}`,
     lastModified: person.updatedAt,
     changeFrequency: "monthly" as const,
