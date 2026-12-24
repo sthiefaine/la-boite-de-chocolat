@@ -66,6 +66,10 @@ const nextConfig: NextConfig = {
       },
     ],
     qualities: [50, 75, 100],
+    // Chaque taille est écrite en toutes lettres dans le HTML pour CHAQUE image :
+    // les 15 tailles par défaut pesaient plus de 500 Ko sur /films.
+    deviceSizes: [640, 1080, 1920],
+    imageSizes: [96, 256, 384],
   },
 };
 

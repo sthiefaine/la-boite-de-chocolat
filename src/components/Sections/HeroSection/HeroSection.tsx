@@ -3,7 +3,7 @@ import ChocolateBox from "../../ChocolateBox/ChocolateBox";
 import NumberFlow from "../../NumberFlow/NumberFlow";
 import PodcastBackground from "./PodcastBackground";
 import styles from "./HeroSection.module.css";
-import { Episode } from "@/app/page";
+import type { EpisodeListItem } from "@/helpers/episodeList";
 import { PODCAST_URLS } from "@/helpers/config";
 
 const LISTEN_LINKS = [
@@ -13,7 +13,7 @@ const LISTEN_LINKS = [
 ] as const;
 
 interface HeroSectionProps {
-  episodes: Episode[];
+  episodes: EpisodeListItem[];
 }
 
 export default function HeroSection({ episodes }: HeroSectionProps) {

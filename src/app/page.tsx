@@ -7,6 +7,7 @@ import EpisodesSection from "@/components/Sections/EpisodesSection/EpisodesSecti
 import SagaCarousel from "@/components/Saga/SagaCarousel";
 import BudgetCarousel from "@/components/Film/BudgetCarousel";
 import { SITE_URL } from "@/helpers/config";
+import { toEpisodeListItems } from "@/helpers/episodeList";
 
 export async function generateMetadata(): Promise<Metadata> {
   const episodesResult = await getEpisodesWithFilms();
@@ -65,15 +66,17 @@ export type LatestEpisodeData = Omit<Episode, "links"> & {
 
 export default async function Home() {
   const episodesResult = await getEpisodesWithFilms();
-  const episodes = episodesResult.success ? episodesResult.data : [];
+  const episodes = toEpisodeListItems(
+    (episodesResult.success && episodesResult.data) || []
+  );
   const latestEpisode = await getLatestEpisode();
   return (
     <>
-      <HeroSection episodes={episodes || []} />
+      <HeroSection episodes={episodes} />
       <LatestEpisodeSection episode={latestEpisode.data || null} />
       <SagaCarousel />
       <BudgetCarousel />
-      <EpisodesSection episodes={episodes || []} />
+      <EpisodesSection episodes={episodes} />
     </>
   );
 }

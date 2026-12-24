@@ -60,20 +60,22 @@ export default async function TranscriptionPageServer({
 
   const parsedEntries = parseTranscription(content);
 
-  const timeMarkedSections =
-    parsedEntries.length === 0 ? parseWithTimeMarkers(content) : null;
-
-  const entriesAsSections =
+  // Une seule forme du texte part au navigateur : l'envoyer aussi brut et en
+  // entrées SRT triplait le poids de la page.
+  const sections =
     parsedEntries.length > 0
       ? parsedEntries.map((entry, index) => ({
           id: index + 1,
-          timeMarker: entry.startTime.split(",")[0],
           content: entry.text,
           startSeconds: srtTimeToSeconds(entry.startTime),
           endSeconds: srtTimeToSeconds(entry.endTime),
           ...(entry.speaker_id && { speaker_id: entry.speaker_id }),
         }))
-      : null;
+      : parseWithTimeMarkers(content).map((section) => ({
+          id: section.id,
+          content: section.content,
+          startSeconds: section.startSeconds,
+        }));
 
   // Mots les plus dits de cet épisode (mêmes stopwords que /transcription/stats)
   const topWords = countWords(
@@ -84,9 +86,7 @@ export default async function TranscriptionPageServer({
   return (
     <TranscriptionPage
       episode={episode}
-      content={content}
-      entries={parsedEntries}
-      timeMarkedSections={timeMarkedSections || entriesAsSections}
+      sections={sections}
       mainFilmImageUrl={mainFilmImageUrl}
       topWords={topWords}
     />

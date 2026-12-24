@@ -5,8 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { countWords, type WordCount } from "@/helpers/wordStats";
 import {
-  srtTimeToSeconds,
-  extractTimeAndText,
   getSpeakerColor,
   getSpeakerLabel,
   formatMinutesSeconds,
@@ -25,14 +23,6 @@ import {
 import { usePlayerStore } from "@/lib/store/player";
 import { useShallow } from "zustand/shallow";
 
-interface SubtitleEntry {
-  id: number;
-  startTime: string;
-  endTime: string;
-  text: string;
-  speaker_id?: string;
-}
-
 interface Episode {
   id: string;
   title: string;
@@ -48,21 +38,16 @@ interface Episode {
 }
 
 interface Section {
-  id: number | string;
-  timeMarker: string;
+  id: number;
   content: string;
   startSeconds: number;
   endSeconds?: number;
-  showTimeMarker?: boolean;
-  isSectionHeader?: boolean;
   speaker_id?: string;
 }
 
 interface TranscriptionPageProps {
   episode: Episode;
-  content: string;
-  entries: SubtitleEntry[];
-  timeMarkedSections?: Section[] | null;
+  sections: Section[];
   mainFilmImageUrl: string;
   topWords?: WordCount[];
 }
@@ -186,9 +171,7 @@ function TimeDivider({ seconds }: { seconds: number }) {
 // --- Main component ---
 export default function TranscriptionPage({
   episode,
-  content,
-  entries,
-  timeMarkedSections,
+  sections,
   mainFilmImageUrl,
   topWords,
 }: TranscriptionPageProps) {
@@ -204,44 +187,24 @@ export default function TranscriptionPage({
     }))
   );
 
-  // Build sections from entries if not provided
-  const allSections = useMemo(() => {
-    if (timeMarkedSections) return timeMarkedSections;
-
-    const entriesWithTimestamps =
-      entries.length > 0 ? entries : createEntriesFromContent(content);
-
-    return entriesWithTimestamps.map((entry, index) => ({
-      id: index + 1,
-      timeMarker: "",
-      content: entry.text,
-      startSeconds: srtTimeToSeconds(entry.startTime),
-      endSeconds: srtTimeToSeconds(entry.endTime),
-      showTimeMarker: false,
-      isSectionHeader: false,
-      speaker_id: entry.speaker_id,
-    }));
-  }, [timeMarkedSections, entries, content]);
-
-  // Content sections only (no headers)
   const contentSections = useMemo(
-    () => allSections.filter((s) => !s.isSectionHeader && s.content),
-    [allSections]
+    () => sections.filter((s) => s.content),
+    [sections]
   );
 
   // Filter by search + speaker
   const filteredSections = useMemo(() => {
-    let sections = contentSections;
+    let result = contentSections;
     if (speakerFilter) {
-      sections = sections.filter((s) => s.speaker_id === speakerFilter);
+      result = result.filter((s) => s.speaker_id === speakerFilter);
     }
     if (searchQuery.trim()) {
       const lower = searchQuery.toLowerCase();
-      sections = sections.filter((s) =>
+      result = result.filter((s) =>
         s.content.toLowerCase().includes(lower)
       );
     }
-    return sections;
+    return result;
   }, [contentSections, searchQuery, speakerFilter]);
 
   // Intervenants distincts (ordre numérique) pour la légende/le filtre
@@ -302,16 +265,12 @@ export default function TranscriptionPage({
   // l'épisode : le player ne les applique que si c'est bien cet épisode
   // qui joue. Nettoyés au démontage (sans écraser ceux d'une autre page).
   useEffect(() => {
-    const hasSpeakers = entries.some((e) => e.speaker_id);
-    if (!hasSpeakers) return;
-
-    const segments: SpeakerSegment[] = entries
-      .filter((e) => e.speaker_id)
-      .map((e) => ({
-        start: srtTimeToSeconds(e.startTime),
-        end: srtTimeToSeconds(e.endTime),
-        speakerId: e.speaker_id!,
-      }));
+    const segments: SpeakerSegment[] = sections.flatMap((s) =>
+      s.speaker_id && s.endSeconds !== undefined
+        ? [{ start: s.startSeconds, end: s.endSeconds, speakerId: s.speaker_id }]
+        : []
+    );
+    if (segments.length === 0) return;
 
     usePlayerStore.getState().setSpeakerSegments({
       episodeId: episode.id,
@@ -324,7 +283,7 @@ export default function TranscriptionPage({
         store.setSpeakerSegments(null);
       }
     };
-  }, [entries, episode.id]);
+  }, [sections, episode.id]);
 
   // Focus search input when opened
   useEffect(() => {
@@ -332,47 +291,6 @@ export default function TranscriptionPage({
       searchInputRef.current.focus();
     }
   }, [searchOpen]);
-
-  function createEntriesFromContent(rawContent: string): SubtitleEntry[] {
-    const lines = rawContent.split("\n").filter((line) => line.trim());
-    const result: SubtitleEntry[] = [];
-    let currentTime = 0;
-    const timePerLine = 5;
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const { text } = extractTimeAndText(line);
-
-      if (text.trim()) {
-        const startTime = formatSrtTime(currentTime);
-        const endTime = formatSrtTime(currentTime + timePerLine);
-
-        result.push({
-          id: i + 1,
-          startTime,
-          endTime,
-          text: text.trim(),
-        });
-
-        currentTime += timePerLine;
-      }
-    }
-
-    return result;
-  }
-
-  function formatSrtTime(seconds: number): string {
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const secs = Math.floor(seconds % 60);
-    const ms = Math.floor((seconds % 1) * 1000);
-
-    return `${hours.toString().padStart(2, "0")}:${minutes
-      .toString()
-      .padStart(2, "0")}:${secs.toString().padStart(2, "0")},${ms
-      .toString()
-      .padStart(3, "0")}`;
-  }
 
   // Build render list: interleave time dividers with lines
   const renderItems = useMemo(() => {

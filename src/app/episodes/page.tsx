@@ -1,4 +1,5 @@
 import { getEpisodesWithFilms } from "@/app/actions/episode";
+import { toEpisodeListItems } from "@/helpers/episodeList";
 import EpisodeGrid from "@/components/Episode/EpisodeGrid/EpisodeGrid";
 import { Metadata } from "next";
 import { SITE_URL, PODCAST_URLS } from "@/helpers/config";
@@ -76,7 +77,7 @@ export default async function PodcastsPage() {
         }}
       />
       <EpisodeGrid
-        episodes={episodes}
+        episodes={toEpisodeListItems(episodes)}
         title="Tous nos épisodes de podcast cinéma"
         subtitle={`Découvrez nos ${episodes.length} épisode${
           episodes.length > 1 ? "s" : ""

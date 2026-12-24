@@ -64,7 +64,6 @@ interface Film {
 interface Episode {
   id: string;
   title: string;
-  description: string;
   pubDate: Date;
   audioUrl: string;
   duration?: number | null;
